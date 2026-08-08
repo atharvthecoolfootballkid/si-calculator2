@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SI Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #101828, #243b55);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: white;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      padding: 25px;
+      border-radius: 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      text-align: center;
+      opacity: 0.8;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    select,
+    input,
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    select,
+    input {
+      background: white;
+      color: #111;
+    }
+
+    button {
+      margin-top: 22px;
+      background: #00c853;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00a844;
+    }
+
+    .result {
+      margin-top: 25px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 15px;
+      display: none;
+    }
+
+    .result h2 {
+      margin-top: 0;
+      color: #00e676;
+    }
+
+    .formula {
+      background: rgba(255,255,255,0.1);
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .error {
+      color: #ff5252;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+  <h1>🧮 SI Calculator</h1>
+
+  <div class="subtitle">
+    Simple Interest Calculator
+  </div>
+
+  <label for="find">What do you want to find?</label>
+
+  <select id="find" onchange="updateFields()">
+    <option value="si">Simple Interest (SI)</option>
+    <option value="principal">Principal (P)</option>
+    <option value="rate">Rate (R)</option>
+    <option value="time">Time (T)</option>
+    <option value="amount">Amount (A)</option>
+  </select>
+
+  <div id="fields"></div>
+
+  <button onclick="calculate()">Calculate</button>
+
+  <div id="error" class="error"></div>
+
+  <div id="result" class="result">
+    <h2 id="answer"></h2>
+
+    <div class="formula">
+      <strong>Formula:</strong>
+      <div id="formula"></div>
+    </div>
+
+    <div class="formula">
+      <strong>Working:</strong>
+      <div id="working"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+function createInput(id, label, placeholder) {
+  return `
+    <label for="${id}">${label}</label>
+    <input
+      type="number"
+      id="${id}"
+      placeholder="${placeholder}"
+      step="any"
+    >
+  `;
+}
+
+function updateFields() {
+
+  const choice = document.getElementById("find").value;
+  const fields = document.getElementById("fields");
+
+  let html = "";
+
+  if (choice === "si") {
+
+    html += createInput(
+      "principal",
+      "Principal (P)",
+      "Enter principal"
+    );
+
+    html += createInput(
+      "rate",
+      "Rate (R) %",
+      "Enter rate"
+    );
+
+    html += createInput(
+      "time",
+      "Time (T) in years",
+      "Enter time"
+    );
+
+  }
+
+  else if (choice === "principal") {
+
+    html += createInput(
+      "si",
+      "Simple Interest (SI)",
+      "Enter SI"
+    );
+
+    html += createInput(
+      "rate",
+      "Rate (R) %",
+      "Enter rate"
+    );
+
+    html += createInput(
+      "time",
+      "Time (T) in years",
+      "Enter time"
+    );
+
+  }
+
+  else if (choice === "rate") {
+
+    html += createInput(
+      "si",
+      "Simple Interest (SI)",
+      "Enter SI"
+    );
+
+    html += createInput(
+      "principal",
+      "Principal (P)",
+      "Enter principal"
+    );
+
+    html += createInput(
+      "time",
+      "Time (T) in years",
+      "Enter time"
+    );
+
+  }
+
+  else if (choice === "time") {
+
+    html += createInput(
+      "si",
+      "Simple Interest (SI)",
+      "Enter SI"
+    );
+
+    html += createInput(
+      "principal",
+      "Principal (P)",
+      "Enter principal"
+    );
+
+    html += createInput(
+      "rate",
+      "Rate (R) %",
+      "Enter rate"
+    );
+
+  }
+
+  else if (choice === "amount") {
+
+    html += createInput(
+      "principal",
+      "Principal (P)",
+      "Enter principal"
+    );
+
+    html += createInput(
+      "rate",
+      "Rate (R) %",
+      "Enter rate"
+    );
+
+    html += createInput(
+      "time",
+      "Time (T) in years",
+      "Enter time"
+    );
+
+  }
+
+  fields.innerHTML = html;
+
+  document.getElementById("result").style.display = "none";
+  document.getElementById("error").innerHTML = "";
+}
+
+
+function getNumber(id) {
+
+  const element = document.getElementById(id);
+
+  if (!element) {
+    return null;
+  }
+
+  return parseFloat(element.value);
+}
+
+
+function calculate() {
+
+  const choice = document.getElementById("find").value;
+
+  const resultBox = document.getElementById("result");
+  const error = document.getElementById("error");
+
+  error.innerHTML = "";
+
+  let answer;
+  let formula;
+  let working;
+
+
+  // FIND SIMPLE INTEREST
+  if (choice === "si") {
+
+    const P = getNumber("principal");
+    const R = getNumber("rate");
+    const T = getNumber("time");
+
+    if (
+      isNaN(P) ||
+      isNaN(R) ||
+      isNaN(T)
+    ) {
+      error.innerHTML = "Please enter all values.";
+      return;
+    }
+
+    answer = (P * R * T) / 100;
+
+    formula = "SI = (P × R × T) ÷ 100";
+
+    working =
+      `SI = (${P} × ${R} × ${T}) ÷ 100<br>
+       SI = ${answer}`;
+
+  }
+
+
+  // FIND PRINCIPAL
+  else if (choice === "principal") {
+
+    const SI = getNumber("si");
+    const R = getNumber("rate");
+    const T = getNumber("time");
+
+    if (
+      isNaN(SI) ||
+      isNaN(R) ||
+      isNaN(T) ||
+      R === 0 ||
+      T === 0
+    ) {
+      error.innerHTML = "Please enter valid values.";
+      return;
+    }
+
+    answer = (SI * 100) / (R * T);
+
+    formula = "P = (SI × 100) ÷ (R × T)";
+
+    working =
+      `P = (${SI} × 100) ÷ (${R} × ${T})<br>
+       P = ${answer}`;
+
+  }
+
+
+  // FIND RATE
+  else if (choice === "rate") {
+
+    const SI = getNumber("si");
+    const P = getNumber("principal");
+    const T = getNumber("time");
+
+    if (
+      isNaN(SI) ||
+      isNaN(P) ||
+      isNaN(T) ||
+      P === 0 ||
+      T === 0
+    ) {
+      error.innerHTML = "Please enter valid values.";
+      return;
+    }
+
+    answer = (SI * 100) / (P * T);
+
+    formula = "R = (SI × 100) ÷ (P × T)";
+
+    working =
+      `R = (${SI} × 100) ÷ (${P} × ${T})<br>
+       R = ${answer}%`;
+
+  }
+
+
+  // FIND TIME
+  else if (choice === "time") {
+
+    const SI = getNumber("si");
+    const P = getNumber("principal");
+    const R = getNumber("rate");
+
+    if (
+      isNaN(SI) ||
+      isNaN(P) ||
+      isNaN(R) ||
+      P === 0 ||
+      R === 0
+    ) {
+      error.innerHTML = "Please enter valid values.";
+      return;
+    }
+
+    answer = (SI * 100) / (P * R);
+
+    formula = "T = (SI × 100) ÷ (P × R)";
+
+    working =
+      `T = (${SI} × 100) ÷ (${P} × ${R})<br>
+       T = ${answer} years`;
+
+  }
+
+
+  // FIND AMOUNT
+  else if (choice === "amount") {
+
+    const P = getNumber("principal");
+    const R = getNumber("rate");
+    const T = getNumber("time");
+
+    if (
+      isNaN(P) ||
+      isNaN(R) ||
+      isNaN(T)
+    ) {
+      error.innerHTML = "Please enter all values.";
+      return;
+    }
+
+    const SI = (P * R * T) / 100;
+
+    answer = P + SI;
+
+    formula =
+      "A = P + SI";
+
+    working =
+      `SI = (${P} × ${R} × ${T}) ÷ 100<br>
+       SI = ${SI}<br><br>
+       A = ${P} + ${SI}<br>
+       A = ${answer}`;
+
+  }
+
+
+  document.getElementById("answer").innerHTML =
+    "Answer = " + Number(answer.toFixed(2));
+
+  document.getElementById("formula").innerHTML =
+    formula;
+
+  document.getElementById("working").innerHTML =
+    working;
+
+  resultBox.style.display = "block";
+}
+
+
+// Create the first set of fields
+updateFields();
+
+</script>
+
+</body>
+</html>
