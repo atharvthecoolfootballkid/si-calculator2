@@ -1,0 +1,10 @@
+{
+  "name": "SI Calculator",
+  "short_name": "SI Calc",
+  "description": "A Simple Interest Calculator",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101828",
+  "theme_color": "#00c853",
+  "orientation": "portrait"
+}
